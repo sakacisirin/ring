@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İYTE Ring Bilgi Sistemi</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-container">
+        <div class="brand-group">
+            <img src="iyte-logo.png" alt="İYTE Logo" class="nav-logo" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/b/b8/İzmir_Yüksek_Teknoloji_Enstitüsü_Logosu.png'">
+            <span class="logo-text">İZMİR YÜKSEK TEKNOLOJİ ENSTİTÜSÜ RİNG HİZMETLERİ</span>
+        </div>
+        
+        <div class="nav-buttons">
+            <button id="admin-login-btn">Admin Olarak Gir</button>
+            <button id="admin-logout-btn" style="display:none;">Çıkış Yap</button>
+        </div>
+    </div>
+</nav>,
+
+    <div id="login-modal" class="modal">
+        <div class="modal-content">
+            <h3>Yönetici Girişi</h3>
+            <input type="email" id="login-email" placeholder="E-posta">
+            <input type="password" id="login-password" placeholder="Şifre">
+            <div class="modal-buttons">
+                <button id="submit-login-btn">Giriş Yap</button>
+                <button id="cancel-login-btn" class="cancel-btn">İptal</button>
+            </div>
+        </div>
+    </div>
+
+    <main class="container">
+        
+        <section class="map-section">
+            <div class="map-card">
+   <iframe src="https://www.google.com/maps/d/embed?mid=1hkA0XQZMg-gaaJBNxhv1YWe7jMXsUUQ&ehbc=2E312F" width="640" height="480"></iframe>
+            </div>
+            <div class="routes-info">
+                <div class="route-box route-green">
+                    <h3>🟢 Yeşil Hat Güzergahı (Kampüs İçi Ring) </h3>
+                    <p id="green-route-text">Yükleniyor...</p>
+                </div>
+                <div class="route-box route-red">
+                    <h3>🔴 Kırmızı Hat Güzergahı (Gülbahçe - Kampüs Ringi) </h3>
+                    <p id="red-route-text">Yükleniyor...</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="countdown-section">
+            <div class="countdown-card">🟢 Sonraki Yeşil Ringe Kalan Süre: <span id="green-countdown">--:--</span></div>
+            <div class="countdown-card">🔴 Sonraki Kırmızı Ringe Kalan Süre: <span id="red-countdown">--:--</span></div>
+        </section>
+
+        <section class="tables-section">
+            <div class="table-card">
+                <h3>🟢 Yeşil Hat Seferleri</h3>
+                <table>
+                    <thead><tr><th>Saat</th><th>Durum</th></tr></thead>
+                    <tbody id="green-table-body"></tbody>
+                </table>
+            </div>
+            <div class="table-card">
+                <h3>🔴 Kırmızı Hat Seferleri</h3>
+                <table>
+                    <thead><tr><th>Saat</th><th>Yön</th><th>Durum</th></tr></thead>
+                    <tbody id="red-table-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="admin-panel" class="admin-card" style="display: none;">
+            <h2>🔧 Ring Yönetim Paneli</h2>
+            <hr>
+            
+            <h3>Güzergahları Güncelle</h3>
+            <div class="form-group">
+                <label>Yeşil Hat Güzergah Metni:</label>
+                <input type="text" id="input-green-route">
+            </div>
+            <div class="form-group">
+                <label>Kırmızı Hat Güzergah Metni:</label>
+                <input type="text" id="input-red-route">
+            </div>
+
+            <h3>Sefer Saatleri ve Durum Yönetimi</h3>
+            <div class="admin-tables">
+                <div>
+                    <h4>Yeşil Hat</h4>
+                    <div id="admin-green-list"></div>
+                </div>
+                <div>
+                    <h4>Kırmızı Hat</h4>
+                    <div id="admin-red-list"></div>
+                </div>
+            </div>
+
+            <button class="save-btn" id="save-firebase-btn">Değişiklikleri Canlı Yayınla</button>
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
