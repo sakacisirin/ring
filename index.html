@@ -15,15 +15,22 @@
     <div class="nav-container">
         <div class="brand-group">
             <img src="iyte-logo.png" alt="İYTE Logo" class="nav-logo" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/b/b8/İzmir_Yüksek_Teknoloji_Enstitüsü_Logosu.png'">
-            <span class="logo-text">İZMİR YÜKSEK TEKNOLOJİ ENSTİTÜSÜ RİNG HİZMETLERİ</span>
+            <span id="site-title-text" class="logo-text">İZMİR YÜKSEK TEKNOLOJİ ENSTİTÜSÜ RİNG HİZMETLERİ</span>
         </div>
 
         <div class="nav-right">
+            <div class="lang-switcher" aria-label="Language Selector">
+                <button type="button" class="lang-btn active" data-lang="tr">TR</button>
+                <button type="button" class="lang-btn" data-lang="en">EN</button>
+                <button type="button" class="lang-btn" data-lang="ar">AR</button>
+            </div>
+
             <div class="nav-datetime">
                 <span id="live-date-display">-- -- ----</span>
                 <span class="time-sep">|</span>
                 <strong id="live-clock-display">--:--:--</strong>
             </div>
+
             <button id="admin-login-btn">Admin Girişi</button>
             <button id="admin-logout-btn" style="display:none;">Çıkış Yap</button>
         </div>
@@ -32,7 +39,7 @@
 
 <div id="login-modal" class="modal">
     <div class="modal-content">
-        <h3>Yönetici Girişi</h3>
+        <h3 id="modal-login-title">Yönetici Girişi</h3>
         <input type="email" id="login-email" placeholder="E-posta">
         <input type="password" id="login-password" placeholder="Şifre">
         <div class="modal-buttons">
@@ -45,7 +52,7 @@
 <main class="container">
 
     <div id="news-ticker-container" class="announcement-box">
-        <div class="announcement-badge">📢 SEFER DUYURUSU</div>
+        <div id="announcement-badge-text" class="announcement-badge">📢 SEFER DUYURUSU</div>
         <div class="ticker-move">
             <div id="news-ticker-text" class="ticker-item">Şu an aktif bir sefer duyurusu bulunmamaktadır.</div>
         </div>
@@ -57,29 +64,36 @@
         </div>
         <div class="routes-info">
             <div class="route-box route-green">
-                <h3>🟢 Yeşil Hat Güzergahı (Kampüs İçi Ring)</h3>
+                <h3 id="green-route-title">🟢 Yeşil Hat Güzergahı (Kampüs İçi Ring)</h3>
                 <p id="green-route-text">Yükleniyor...</p>
             </div>
             <div class="route-box route-red">
-                <h3>🔴 Kırmızı Hat Güzergahı (Gülbahçe - Kampüs Ringi)</h3>
+                <h3 id="red-route-title">🔴 Kırmızı Hat Güzergahı (Gülbahçe - Kampüs Ringi)</h3>
                 <p id="red-route-text">Yükleniyor...</p>
             </div>
         </div>
     </section>
 
-    <!-- Her hattın kendi geri sayımı artık kendi tablosunun hemen üstünde -->
     <section class="tables-section">
         
         <!-- SOL SÜTUN: YEŞİL HAT -->
         <div class="line-column">
             <div class="countdown-card">
-                <div class="cd-main">🟢 Sonraki Yeşil Ringe Kalan Süre: <span id="green-countdown">--:--</span></div>
+                <div class="cd-main">
+                    <span id="green-countdown-label">🟢 Sonraki Yeşil Ringe Kalan Süre:</span>
+                    <span id="green-countdown">--:--</span>
+                </div>
                 <div class="cd-date">📅 <span class="card-date-text">--.--.----</span></div>
             </div>
             <div class="table-card">
-                <h3>🟢 Yeşil Hat Seferleri</h3>
+                <h3 id="green-table-title">🟢 Yeşil Hat Seferleri</h3>
                 <table>
-                    <thead><tr><th>Saat</th><th>Durum</th></tr></thead>
+                    <thead>
+                        <tr>
+                            <th id="green-th-time">Saat</th>
+                            <th id="green-th-status">Durum</th>
+                        </tr>
+                    </thead>
                     <tbody id="green-table-body"></tbody>
                 </table>
             </div>
@@ -88,13 +102,22 @@
         <!-- SAĞ SÜTUN: KIRMIZI HAT -->
         <div class="line-column">
             <div class="countdown-card">
-                <div class="cd-main">🔴 Sonraki Kırmızı Ringe Kalan Süre: <span id="red-countdown">--:--</span></div>
+                <div class="cd-main">
+                    <span id="red-countdown-label">🔴 Sonraki Kırmızı Ringe Kalan Süre:</span>
+                    <span id="red-countdown">--:--</span>
+                </div>
                 <div class="cd-date">📅 <span class="card-date-text">--.--.----</span></div>
             </div>
             <div class="table-card">
-                <h3>🔴 Kırmızı Hat Seferleri</h3>
+                <h3 id="red-table-title">🔴 Kırmızı Hat Seferleri</h3>
                 <table>
-                    <thead><tr><th>Saat</th><th>Yön</th><th>Durum</th></tr></thead>
+                    <thead>
+                        <tr>
+                            <th id="red-th-time">Saat</th>
+                            <th id="red-th-dir">Yön</th>
+                            <th id="red-th-status">Durum</th>
+                        </tr>
+                    </thead>
                     <tbody id="red-table-body"></tbody>
                 </table>
             </div>
@@ -103,27 +126,27 @@
     </section>
 
     <section id="admin-panel" class="admin-card" style="display: none;">
-        <h2>🔧 Ring Yönetim Paneli</h2>
+        <h2 id="admin-panel-title">🔧 Ring Yönetim Paneli</h2>
         <hr>
 
-        <h3>Güzergahları Güncelle</h3>
+        <h3 id="admin-routes-title">Güzergahları Güncelle</h3>
         <div class="form-group">
-            <label>Yeşil Hat Güzergah Metni:</label>
+            <label id="admin-green-route-label">Yeşil Hat Güzergah Metni:</label>
             <input type="text" id="input-green-route">
         </div>
         <div class="form-group">
-            <label>Kırmızı Hat Güzergah Metni:</label>
+            <label id="admin-red-route-label">Kırmızı Hat Güzergah Metni:</label>
             <input type="text" id="input-red-route">
         </div>
 
-        <h3>Sefer Saatleri ve Durum Yönetimi</h3>
+        <h3 id="admin-schedules-title">Sefer Saatleri ve Durum Yönetimi</h3>
         <div class="admin-tables">
             <div>
-                <h4>Yeşil Hat</h4>
+                <h4 id="admin-green-col-title">Yeşil Hat</h4>
                 <div id="admin-green-list"></div>
             </div>
             <div>
-                <h4>Kırmızı Hat</h4>
+                <h4 id="admin-red-col-title">Kırmızı Hat</h4>
                 <div id="admin-red-list"></div>
             </div>
         </div>
