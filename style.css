@@ -14,31 +14,6 @@ html, body {
     padding: 0;
 }
 
-/* Arapça RTL uyumu */
-html[dir="rtl"] th,
-html[dir="rtl"] td {
-    text-align: right;
-}
-
-html[dir="rtl"] .route-green,
-html[dir="rtl"] .route-red {
-    border-left: none;
-    border-right: 5px solid var(--status-ok);
-}
-
-html[dir="rtl"] .route-red {
-    border-right-color: var(--status-cancel);
-}
-
-html[dir="rtl"] .announcement-box {
-    border-left: none;
-    border-right: 5px solid var(--status-cancel);
-}
-
-html[dir="rtl"] .announcement-badge {
-    border-right: none;
-    border-left: 1px solid #f5c6cb;
-}
 
 /* --- Kurumsal Navbar Tasarımı --- */
 .navbar {
