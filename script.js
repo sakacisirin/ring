@@ -150,72 +150,72 @@ const STOP_TRANSLATIONS = {
     "Shell Durağı": {
         tr: "Shell Durağı",
         en: "Shell Stop",
-        ar: "موقف شل (Shell)"
+       
     },
     "Rektörlük Durağı": {
         tr: "Rektörlük Durağı",
         en: "Rectorate Stop",
-        ar: "موقف الرئاسة"
+        
     },
     "Biyomühendislik Durağı": {
         tr: "Biyomühendislik Durağı",
         en: "Bioengineering Stop",
-        ar: "موقف الهندسة الحيوية"
+        
     },
     "Makine Mühendisliği Durağı": {
         tr: "Makine Mühendisliği Durağı",
         en: "Mechanical Engineering Stop",
-        ar: "موقف الهندسة الميكانيكية"
+        
     },
     "YDYO Durağı": {
         tr: "YDYO Durağı",
         en: "School of Foreign Languages Stop",
-        ar: "موقف اللغات الأجنبية"
+       
     },
     "Kimya Mühendisliği Durağı": {
         tr: "Kimya Mühendisliği Durağı",
         en: "Chemical Engineering Stop",
-        ar: "موقف الهندسة الكيميائية"
+        
     },
     "Kütüphane Durağı": {
         tr: "Kütüphane Durağı",
         en: "Library Stop",
-        ar: "موقف المكتبة"
+        
     },
     "Şenlik Alanı Durağı": {
         tr: "Şenlik Alanı Durağı",
         en: "Festival Area Stop",
-        ar: "موقف ساحة المهرجانات"
+       
     },
     "İYTE Öğrenci Yurdu Durağı": {
         tr: "İYTE Öğrenci Yurdu Durağı",
         en: "IZTECH Dormitory Stop",
-        ar: "موقف سكن الطلاب"
+     
     },
     "KYK Yurtlar Durağı": {
         tr: "KYK Yurtlar Durağı",
         en: "KYK Dormitories Stop",
-        ar: "موقف سكن KYK"
+     
     },
     "KYK Yurtlar Duragı": {
         tr: "KYK Yurtlar Durağı",
         en: "KYK Dormitories Stop",
-        ar: "موقف سكن KYK"
+       
     },
     "Moleküler Biyoloji Durağı": {
         tr: "Moleküler Biyoloji Durağı",
         en: "Molecular Biology Stop",
-        ar: "موقف البيولوجيا الجزيئية"
+       
     },
     "Fen Fakültesi Durağı": {
         tr: "Fen Fakültesi Durağı",
         en: "Faculty of Science Stop",
-        ar: "موقف كلية العلوم"
+      
     },
     "İYTE Son Durak": {
         tr: "İYTE Son Durak",
         en: "IZTECH Final Stop",
-        ar: "المحطة الأخيرة في الحرم"
+  
     }
 };
 
