@@ -67,32 +67,39 @@
         </div>
     </section>
 
-    <section class="countdown-section">
-        <div class="countdown-card">
-            <div class="cd-main">🟢 Sonraki Yeşil Ringe Kalan Süre: <span id="green-countdown">--:--</span></div>
-            <div class="cd-date">📅 <span class="card-date-text">--.--.----</span></div>
-        </div>
-        <div class="countdown-card">
-            <div class="cd-main">🔴 Sonraki Kırmızı Ringe Kalan Süre: <span id="red-countdown">--:--</span></div>
-            <div class="cd-date">📅 <span class="card-date-text">--.--.----</span></div>
-        </div>
-    </section>
-
+    <!-- Her hattın kendi geri sayımı artık kendi tablosunun hemen üstünde -->
     <section class="tables-section">
-        <div class="table-card">
-            <h3>🟢 Yeşil Hat Seferleri</h3>
-            <table>
-                <thead><tr><th>Saat</th><th>Durum</th></tr></thead>
-                <tbody id="green-table-body"></tbody>
-            </table>
+        
+        <!-- SOL SÜTUN: YEŞİL HAT -->
+        <div class="line-column">
+            <div class="countdown-card">
+                <div class="cd-main">🟢 Sonraki Yeşil Ringe Kalan Süre: <span id="green-countdown">--:--</span></div>
+                <div class="cd-date">📅 <span class="card-date-text">--.--.----</span></div>
+            </div>
+            <div class="table-card">
+                <h3>🟢 Yeşil Hat Seferleri</h3>
+                <table>
+                    <thead><tr><th>Saat</th><th>Durum</th></tr></thead>
+                    <tbody id="green-table-body"></tbody>
+                </table>
+            </div>
         </div>
-        <div class="table-card">
-            <h3>🔴 Kırmızı Hat Seferleri</h3>
-            <table>
-                <thead><tr><th>Saat</th><th>Yön</th><th>Durum</th></tr></thead>
-                <tbody id="red-table-body"></tbody>
-            </table>
+
+        <!-- SAĞ SÜTUN: KIRMIZI HAT -->
+        <div class="line-column">
+            <div class="countdown-card">
+                <div class="cd-main">🔴 Sonraki Kırmızı Ringe Kalan Süre: <span id="red-countdown">--:--</span></div>
+                <div class="cd-date">📅 <span class="card-date-text">--.--.----</span></div>
+            </div>
+            <div class="table-card">
+                <h3>🔴 Kırmızı Hat Seferleri</h3>
+                <table>
+                    <thead><tr><th>Saat</th><th>Yön</th><th>Durum</th></tr></thead>
+                    <tbody id="red-table-body"></tbody>
+                </table>
+            </div>
         </div>
+
     </section>
 
     <section id="admin-panel" class="admin-card" style="display: none;">
