@@ -1,5 +1,5 @@
-// TODO: Firebase Konsolundan alacağın kendi web yapılandırma objeni buraya yapıştır
-const firebaseConfig = {apiKey: "AIzaSyCe4Y8LaA0_8HlCSdu_K5AzihLVKRox7D8",
+const firebaseConfig = {
+  apiKey: "AIzaSyCe4Y8LaA0_8HlCSdu_K5AzihLVKRox7D8",
   authDomain: "iyte-ring-5329d.firebaseapp.com",
   projectId: "iyte-ring-5329d",
   storageBucket: "iyte-ring-5329d.firebasestorage.app",
@@ -14,18 +14,76 @@ firebase.initializeApp(firebaseConfig);
 const database = firebase.database();
 const auth = firebase.auth();
 
-// Global Veri Yapımız (Firebase çakışması olmaması için değişken isimleri 'green' olarak kalmalı, arayüzde Mavi gösteriyoruz)
+// Global Veri Yapımız
 let appData = {
     greenRoute: "Kütüphane - REK - Mühendislik Fakülteleri",
     redRoute: "KYK Yurtları - Teknopark - İdari Birimler",
     greenSchedules: [],
-    redSchedules: []
+    redSchedules: [],
+    lastUpdatedDate: "",
+    announcements: ""
 };
+
+// Bugünün tarihini YYYY-AA-GG formatında döndürür
+function getTodayKey() {
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+}
+
+// --- CANLI TARİH VE SAAT ---
+function updateDateTimeDisplay() {
+    const now = new Date();
+    const shortDate = now.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+    const dayName = now.toLocaleDateString('tr-TR', { weekday: 'long' });
+    const formattedTime = now.toLocaleTimeString('tr-TR');
+
+    const dateEl = document.getElementById("live-date-display");
+    const clockEl = document.getElementById("live-clock-display");
+    if (dateEl) dateEl.innerText = `${shortDate} ${dayName}`;
+    if (clockEl) clockEl.innerText = formattedTime;
+
+    // Geri sayım kartlarındaki tarih etiketlerini güncelle
+    document.querySelectorAll(".card-date-text").forEach(el => {
+        el.innerText = shortDate;
+    });
+
+    // Sayfa açıkken saat 00:00'ı geçerse otomatik sıfırlama kontrolü yap
+    if (appData.lastUpdatedDate && appData.lastUpdatedDate !== getTodayKey()) {
+        resetDailyStatuses();
+    }
+}
+
+// --- GÜN DEĞİŞİNCE TÜM SEFERLERİ OK YAP ---
+function resetDailyStatuses() {
+    const today = getTodayKey();
+    if (appData.lastUpdatedDate === today) return;
+
+    if (appData.greenSchedules) {
+        appData.greenSchedules.forEach(item => {
+            item.status = "OK";
+            item.delayTime = "";
+        });
+    }
+    if (appData.redSchedules) {
+        appData.redSchedules.forEach(item => {
+            item.status = "OK";
+            item.delayTime = "";
+        });
+    }
+
+    appData.lastUpdatedDate = today;
+    appData.announcements = "";
+
+    database.ref('ringSystem').set(appData);
+}
 
 // --- BUTON TIKLAMA OLAYLARI ---
 document.addEventListener("DOMContentLoaded", () => {
-    
-    // Giriş Modalı Aç/Kapat
+    updateDateTimeDisplay();
+
     document.getElementById("admin-login-btn").addEventListener("click", () => {
         document.getElementById("login-modal").style.display = "flex";
     });
@@ -33,7 +91,6 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("login-modal").style.display = "none";
     });
 
-    // Giriş Yapma
     document.getElementById("submit-login-btn").addEventListener("click", () => {
         const email = document.getElementById("login-email").value;
         const pass = document.getElementById("login-password").value;
@@ -46,12 +103,10 @@ document.addEventListener("DOMContentLoaded", () => {
             .catch(error => alert("Giriş Hatası: " + error.message));
     });
 
-    // Çıkış
     document.getElementById("admin-logout-btn").addEventListener("click", () => {
         auth.signOut();
     });
 
-    // Kaydet
     document.getElementById("save-firebase-btn").addEventListener("click", () => {
         saveDataToFirebase();
     });
@@ -80,15 +135,22 @@ database.ref('ringSystem').on('value', (snapshot) => {
     const data = snapshot.val();
     if (data) {
         appData = data;
-        if(!appData.greenSchedules) appData.greenSchedules = [];
-        if(!appData.redSchedules) appData.redSchedules = [];
+        if (!appData.greenSchedules) appData.greenSchedules = [];
+        if (!appData.redSchedules) appData.redSchedules = [];
+
+        // Gün değişmiş mi kontrol et
+        const today = getTodayKey();
+        if (appData.lastUpdatedDate !== today) {
+            resetDailyStatuses();
+            return;
+        }
         
         // Saatleri kronolojik sıraya diz
-        appData.greenSchedules.sort((a,b) => a.time.localeCompare(b.time));
-        appData.redSchedules.sort((a,b) => a.time.localeCompare(b.time));
+        appData.greenSchedules.sort((a, b) => a.time.localeCompare(b.time));
+        appData.redSchedules.sort((a, b) => a.time.localeCompare(b.time));
 
         renderUserUI();
-        if(auth.currentUser) renderAdminPanel();
+        if (auth.currentUser) renderAdminPanel();
     }
 });
 
@@ -97,30 +159,41 @@ function renderUserUI() {
     document.getElementById("red-route-text").innerText = appData.redRoute;
     buildTable("green-table-body", appData.greenSchedules, "green");
     buildTable("red-table-body", appData.redSchedules, "red");
+    updateAnnouncementTicker();
 }
 
-// 3. ADIM ENTEGRASYONU: Kullanıcı Tablosuna Yön Bilgisi Eklendi
+// --- DUYURU BANDI GÜNCELLEME ---
+function updateAnnouncementTicker() {
+    const tickerContainer = document.getElementById("news-ticker-container");
+    const tickerText = document.getElementById("news-ticker-text");
+
+    if (appData.announcements && appData.announcements.trim() !== "") {
+        tickerText.innerText = appData.announcements;
+        tickerContainer.style.display = "flex";
+    } else {
+        tickerContainer.style.display = "none";
+    }
+}
+
 function buildTable(tbodyId, schedules, type) {
     const tbody = document.getElementById(tbodyId);
     tbody.innerHTML = "";
-    if(schedules.length === 0) {
+    if (schedules.length === 0) {
         tbody.innerHTML = `<tr><td colspan="${type === 'red' ? '3' : '2'}">Kayıtlı sefer bulunamadı.</td></tr>`;
         return;
     }
 
     schedules.forEach(item => {
         let statusHTML = '';
-        if(item.status === "OK") statusHTML = `<span class="badge badge-ok">OK</span>`;
-        if(item.status === "CANCELLED") statusHTML = `<span class="badge badge-cancelled">CANCELLED</span>`;
-        if(item.status === "DELAYED") statusHTML = `<span class="badge badge-delayed">DELAYED TO ${item.delayTime}</span>`;
+        if (item.status === "OK") statusHTML = `<span class="badge badge-ok">OK</span>`;
+        if (item.status === "CANCELLED") statusHTML = `<span class="badge badge-cancelled">CANCELLED</span>`;
+        if (item.status === "DELAYED") statusHTML = `<span class="badge badge-delayed">DELAYED TO ${item.delayTime}</span>`;
 
-        // Kırmızı hat ise araya Yön kolonu (badge'i) ekliyoruz, boşsa varsayılan metin yazıyor
         if (type === "red") {
             const directionText = item.direction || "Kampüs İçi Ring";
             const row = `<tr><td><strong>${item.time}</strong></td><td><span class="yon-badge">${directionText}</span></td><td>${statusHTML}</td></tr>`;
             tbody.innerHTML += row;
         } else {
-            // Mavi (green) hat eski yapısında kalıyor
             const row = `<tr><td><strong>${item.time}</strong></td><td>${statusHTML}</td></tr>`;
             tbody.innerHTML += row;
         }
@@ -140,14 +213,12 @@ function buildAdminList(containerId, schedules, type) {
     const container = document.getElementById(containerId);
     container.innerHTML = "";
 
-    // Üste "Yeni Saat Ekleme" kutusu + Kırmızı hat için yön seçim kutusu
     const addBox = document.createElement("div");
     addBox.className = "admin-row";
     addBox.style.background = "#d1ccc0";
     
     let directionSelectHTML = "";
-    // Eğer kırmızı hassa yön seçebilmek için bir dropdown ekliyoruz
-    if(type === "red") {
+    if (type === "red") {
         directionSelectHTML = `
             <select id="new-direction-red" style="width:130px; font-size:12px;">
                 <option value="Gülbahçe → Kampüs">Gülbahçe → Kampüs (Geliş)</option>
@@ -157,7 +228,6 @@ function buildAdminList(containerId, schedules, type) {
         `;
     }
 
-    // Yeşil buton yerine Mavi Buton rengi (#2980b9) yapıldı
     addBox.innerHTML = `
         <input type="text" id="new-time-${type}" placeholder="08:45" style="width:50px;">
         ${directionSelectHTML}
@@ -165,14 +235,12 @@ function buildAdminList(containerId, schedules, type) {
     `;
     container.appendChild(addBox);
 
-    // Mevcut saatleri listele
     schedules.forEach((item, index) => {
         const div = document.createElement("div");
         div.className = "admin-row";
         
         let rowDirectionHTML = "";
-        // Mevcut listelenen kırmızı hatların yönünü de admin panelinden güncel tutabilmek için:
-        if(type === "red") {
+        if (type === "red") {
             rowDirectionHTML = `
                 <select id="red-direction-${index}" style="font-size:11px; width:110px;">
                     <option value="Gülbahçe → Kampüs" ${item.direction === 'Gülbahçe → Kampüs' ? 'selected' : ''}>Gülbahçe → Kampüs</option>
@@ -197,21 +265,19 @@ function buildAdminList(containerId, schedules, type) {
     });
 }
 
-// Listeye yeni saati ve seçilen yönü ekler
 function addTime(type) {
     const input = document.getElementById(`new-time-${type}`);
     const timeVal = input.value.trim();
     
-    if(!timeVal || !timeVal.includes(":")) {
+    if (!timeVal || !timeVal.includes(":")) {
         alert("Lütfen geçerli bir saat girin (Örn: 08:30)");
         return;
     }
 
     const targetArray = type === "green" ? appData.greenSchedules : appData.redSchedules;
     
-    // Yön değerini al (Sadece kırmızı hat için geçerli)
     let directionVal = "";
-    if(type === "red") {
+    if (type === "red") {
         directionVal = document.getElementById("new-direction-red").value;
     }
 
@@ -225,30 +291,48 @@ function deleteTime(type, index) {
     renderAdminPanel();
 }
 
-// Her şeyi toplayıp tek seferde Firebase'e basar
+// --- HER ŞEYİ KAYDET VE OTOMATİK DUYURU OLUŞTUR ---
 function saveDataToFirebase() {
     appData.greenRoute = document.getElementById("input-green-route").value;
     appData.redRoute = document.getElementById("input-red-route").value;
+    appData.lastUpdatedDate = getTodayKey();
+
+    let newsList = [];
 
     appData.greenSchedules.forEach((item, index) => {
         item.status = document.getElementById(`green-status-${index}`).value;
         item.delayTime = document.getElementById(`green-delay-${index}`).value;
+
+        if (item.status === "CANCELLED") {
+            newsList.push(`⚠️ Yeşil Hat ${item.time} seferi İPTAL EDİLMİŞTİR.`);
+        } else if (item.status === "DELAYED") {
+            newsList.push(`⏳ Yeşil Hat ${item.time} seferi ${item.delayTime || 'ileri bir'} saatine ERTELENMİŞTİR.`);
+        }
     });
     
-    // Kırmızı hat kaydedilirken yön seçim kutularındaki güncel verileri de topluyor
     appData.redSchedules.forEach((item, index) => {
         item.status = document.getElementById(`red-status-${index}`).value;
         item.delayTime = document.getElementById(`red-delay-${index}`).value;
         item.direction = document.getElementById(`red-direction-${index}`).value;
+
+        const dirInfo = item.direction ? ` (${item.direction})` : "";
+        if (item.status === "CANCELLED") {
+            newsList.push(`⚠️ Kırmızı Hat${dirInfo} ${item.time} seferi İPTAL EDİLMİŞTİR.`);
+        } else if (item.status === "DELAYED") {
+            newsList.push(`⏳ Kırmızı Hat${dirInfo} ${item.time} seferi ${item.delayTime || 'ileri bir'} saatine ERTELENMİŞTİR.`);
+        }
     });
 
+    appData.announcements = newsList.join("   •••   ");
+
     database.ref('ringSystem').set(appData)
-        .then(() => alert("Tüm değişiklikler, yönler ve yeni saatler başarıyla canlı yayına alındı!"))
+        .then(() => alert("Tüm değişiklikler, yönler ve duyuru bandı başarıyla canlı yayına alındı!"))
         .catch(err => alert("Hata: " + err.message));
 }
 
-// --- GERI SAYIM MOTORU ---
+// --- GERI SAYIM VE SAAT MOTORU ---
 function updateCountdowns() {
+    updateDateTimeDisplay();
     const now = new Date();
     const currentMinutes = now.getHours() * 60 + now.getMinutes();
     document.getElementById("green-countdown").innerText = calculateRemaining(appData.greenSchedules, currentMinutes);
