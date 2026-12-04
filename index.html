@@ -18,8 +18,13 @@
             <span class="logo-text">İZMİR YÜKSEK TEKNOLOJİ ENSTİTÜSÜ RİNG HİZMETLERİ</span>
         </div>
 
-        <div class="nav-buttons">
-            <button id="admin-login-btn">Admin Olarak Gir</button>
+        <div class="nav-right">
+            <div class="nav-datetime">
+                <span id="live-date-display">-- -- ----</span>
+                <span class="time-sep">|</span>
+                <strong id="live-clock-display">--:--:--</strong>
+            </div>
+            <button id="admin-login-btn">Admin Girişi</button>
             <button id="admin-logout-btn" style="display:none;">Çıkış Yap</button>
         </div>
     </div>
@@ -39,6 +44,13 @@
 
 <main class="container">
 
+    <div id="news-ticker-container" class="announcement-box" style="display: none;">
+        <div class="announcement-badge">📢 SEFER DUYURUSU</div>
+        <div class="ticker-move">
+            <div id="news-ticker-text" class="ticker-item"></div>
+        </div>
+    </div>
+
     <section class="map-section">
         <div class="map-card">
             <iframe class="map-iframe" src="https://www.google.com/maps/d/embed?mid=1hkA0XQZMg-gaaJBNxhv1YWe7jMXsUUQ&ehbc=2E312F" loading="lazy"></iframe>
@@ -56,8 +68,14 @@
     </section>
 
     <section class="countdown-section">
-        <div class="countdown-card">🟢 Sonraki Yeşil Ringe Kalan Süre: <span id="green-countdown">--:--</span></div>
-        <div class="countdown-card">🔴 Sonraki Kırmızı Ringe Kalan Süre: <span id="red-countdown">--:--</span></div>
+        <div class="countdown-card">
+            <div class="cd-main">🟢 Sonraki Yeşil Ringe Kalan Süre: <span id="green-countdown">--:--</span></div>
+            <div class="cd-date">📅 <span class="card-date-text">--.--.----</span></div>
+        </div>
+        <div class="countdown-card">
+            <div class="cd-main">🔴 Sonraki Kırmızı Ringe Kalan Süre: <span id="red-countdown">--:--</span></div>
+            <div class="cd-date">📅 <span class="card-date-text">--.--.----</span></div>
+        </div>
     </section>
 
     <section class="tables-section">
