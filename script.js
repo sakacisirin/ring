@@ -167,11 +167,12 @@ function updateAnnouncementTicker() {
     const tickerContainer = document.getElementById("news-ticker-container");
     const tickerText = document.getElementById("news-ticker-text");
 
+    if (tickerContainer) tickerContainer.style.display = "flex";
+
     if (appData.announcements && appData.announcements.trim() !== "") {
         tickerText.innerText = appData.announcements;
-        tickerContainer.style.display = "flex";
     } else {
-        tickerContainer.style.display = "none";
+        tickerText.innerText = "Şu an aktif bir sefer duyurusu bulunmamaktadır.";
     }
 }
 
